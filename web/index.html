@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<title>AJ</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#112638;color:#f4f8fc;font:15px "Segoe UI","Microsoft YaHei",sans-serif}
+main{max-width:840px;margin:auto;padding:30px 7%}
+header,section,li{display:flex;align-items:center;justify-content:space-between}
+header{color:#71e1c1;font-weight:600;letter-spacing:2px;font-size:13px}
+h1{margin:23px 0;font-size:28px}small{color:#a7bfd0;font-size:14px}
+button,input{border:0;border-radius:6px;padding:10px 16px;font:inherit}
+button{background:#71e1c1;color:#112638;font-weight:bold;cursor:pointer}
+button:hover{background:#a4ffda}input{min-width:0;flex:1;margin-right:12px;color:white;background:#223e52}
+ul{list-style:none;padding:0;margin:18px 0}li{padding:13px 0;border-bottom:1px solid #284558}
+</style>
+<script>window.onerror=function(msg,url,line,col){document.title='ERROR '+line+':'+col+' '+msg;};</script>
+<script src="vendor/vue.global.prod.js"></script>
+<main id="app">
+<header>AJ / WIN32 <span>VUE {{ version }}</span></header>
+<h1>本地任务 <small id="total">{{ filtered.length }} / {{ rows.length }}</small></h1>
+<section><input v-model="query" placeholder="搜索任务" aria-label="搜索任务">
+<button @click="add">＋ 添加任务</button></section>
+<ul><task-row v-for="row in filtered" :key="row.id" :row="row"></task-row></ul>
+<p v-if="!filtered.length">没有匹配的任务</p>
+</main>
+<script>
+const benchmarkRows = 4;
+const {createApp, ref, computed, watch, nextTick} = Vue;
+let events = 0;
+const app = createApp({
+  setup() {
+    const query = ref(''), rows = ref([]);
+    function item(id) { return {id, name:'任务 #' + id, status:id%2?'待处理':'已完成'}; }
+    for(let i=1;i<=benchmarkRows;i++) rows.value.push(item(i));
+    const filtered = computed(()=>rows.value.filter(r=>r.name.includes(query.value)));
+    watch(query,()=>events++);
+    function add() {
+      query.value='';
+      rows.value.unshift(item(rows.value.length+1));
+      nextTick(()=>{
+        if (document.querySelectorAll('li').length===benchmarkRows+1 &&
+            document.querySelector('li').textContent.includes('#'+(benchmarkRows+1)))
+          document.title='AJ click 1';
+      });
+    }
+    return {version:Vue.version,query,rows,filtered,add};
+  }
+});
+app.component('task-row',{props:['row'],template:'<li>{{row.name}}<small>{{row.status}}</small></li>'});
+app.config.errorHandler=e=>{document.title='Vue error '+e.message;};
+window.onload=function(){
+  app.mount('#app');
+  const input=document.querySelector('input');
+  function filter(value){input.value=value;input.dispatchEvent(new Event('input',{bubbles:true}));}
+  function verify(ok){if(!ok)throw Error('unexpected DOM');}
+  nextTick().then(()=>{
+    verify(document.querySelectorAll('li').length===benchmarkRows);
+    filter('#'+benchmarkRows);
+    return nextTick();
+  }).then(()=>{
+    verify(document.querySelectorAll('li').length===1 && events===1);
+    filter('');
+    return nextTick();
+  }).then(()=>{
+    verify(events===2 && document.querySelectorAll('li').length===benchmarkRows);
+    const w=innerWidth;
+    if(location.search==='?test')window.onresize=function(){
+      if(innerWidth===w)return;
+      window.onresize=null;
+      const b=document.querySelector('button').getBoundingClientRect();
+      document.title='AJ resized '+Math.round((b.left+b.width/2)*devicePixelRatio)+' '+Math.round((b.top+b.height/2)*devicePixelRatio);
+    };
+    document.title='AJ HTML ready';
+  }).catch(e=>document.title='Vue test failed '+e.message);
+};
+</script>
+</html>

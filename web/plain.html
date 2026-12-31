@@ -1,0 +1,29 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>AJ</title>
+<style>
+body{margin:0;background:#112638;color:#f3f7fa;font:17px "Segoe UI";display:flex;align-items:center;min-height:100vh}
+main{margin:8vw} small{color:#6ce3be;letter-spacing:3px;font-weight:600}
+h1{font-size:44px;margin:16px 0 8px}p{color:#bdd0de}
+button{border:0;background:#6ce3be;color:#112638;padding:12px 20px;border-radius:6px;font:bold 16px "Segoe UI";cursor:pointer}
+</style>
+<main><small>AJ / WIN32</small><h1>Local HTML loaded.</h1><p id="state">Waiting for JavaScript</p>
+<button onclick="this.textContent='Clicks: '+(++count);document.title='AJ click '+count">Test interaction</button></main>
+<script>
+var count=0;
+window.onload=function(){
+ document.getElementById('state').textContent='JavaScript is running in XULRunner 6.10.0';
+ var w = window.innerWidth;
+ if (location.search === '?test') {
+   window.onresize = function () {
+     if (window.innerWidth === w) return;
+     window.onresize = null;
+     var b = document.querySelector('button').getBoundingClientRect();
+     document.title = 'AJ resized ' + Math.round((b.left+b.width/2)*devicePixelRatio)
+                    + ' ' + Math.round((b.top+b.height/2)*devicePixelRatio);
+   };
+ }
+ document.title='AJ HTML ready';
+};
+</script>
+

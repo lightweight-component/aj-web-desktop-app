@@ -1,0 +1,43 @@
+#pragma once
+#include <stdint.h>
+#ifdef _WIN32
+#include <windows.h>
+#endif
+
+namespace aj {
+using P = void *;
+#ifdef _WIN32
+using Id = GUID;
+using Result = HRESULT;
+#define AJ_CALL __stdcall
+#else
+struct Id {
+    uint32_t a;
+    uint16_t b, c;
+    unsigned char d[8];
+};
+using Result = uint32_t;
+#define AJ_CALL
+#endif
+static_assert(sizeof(Id) == 16);
+
+// UXP 6.10.0 components/interfaces.xpt. Check IIDs and vtable slots before upgrading.
+inline constexpr Id web = {0x4052b6da, 0x4faa, 0x4646, {0xb3, 0xa1, 0x7e, 0x16, 0xa0, 0x1c, 0x2d, 0xc2}};
+inline constexpr Id base = {0xca635529, 0xa977, 0x4552, {0x9b, 0x8a, 0x66, 0x18, 0x7e, 0x54, 0xd8, 0x82}};
+inline constexpr Id nav = {0x3ade79d4, 0x8cb9, 0x4952, {0xb1, 0x8d, 0x4f, 0x9b, 0x63, 0xca, 0x0d, 0x31}};
+inline constexpr Id chrome = {0xe8c414c4, 0xdc38, 0x4ba3, {0xab, 0x4e, 0xec, 0x4c, 0xbb, 0xe2, 0x29, 0x07}};
+inline constexpr Id site = {0x0b976267, 0x4aaa, 0x4f36, {0xa2, 0xd4, 0x27, 0xb5, 0xca, 0x8d, 0x73, 0xbb}};
+inline constexpr Id provider = {0xbbf8cab0, 0xd43a, 0x11d3, {0x8c, 0xc2, 0, 0x60, 0x97, 0x92, 0x27, 0x8c}};
+inline constexpr Id supports = {0, 0, 0, {0xc0, 0, 0, 0, 0, 0, 0, 0x46}};
+inline constexpr Id requestor = {0x033a1470, 0x8b2a, 0x11d3, {0xaf, 0x88, 0, 0xa0, 0x24, 0xff, 0xc0, 0x8c}};
+inline constexpr Id tree = {0x9b7c586f, 0x9214, 0x480c, {0xa2, 0xc4, 0x49, 0xb5, 0x26, 0xff, 0xf1, 0xa6}};
+
+inline constexpr char browserContract[] = "@mozilla.org/embedding/browser/nsWebBrowser;1";
+
+template <int slot, class... Args> Result invoke(P self, Args... args)
+{
+    using Fn = Result(AJ_CALL *)(P, Args...);
+    return reinterpret_cast<Fn>((*static_cast<P **>(self))[slot])(self, args...);
+}
+#undef AJ_CALL
+} // namespace aj

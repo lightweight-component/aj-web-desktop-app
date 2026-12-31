@@ -30,3 +30,12 @@
 *.exe
 *.out
 *.app
+
+# AJ local builds and extracted third-party runtimes
+/build*/
+/dist/
+/out/
+*.pdb
+*.zip
+/runtime/*/*
+!/runtime/*/.gitkeep
