@@ -14,9 +14,13 @@ C++ 桌面宿主通过 XPCOM 加载 UXP 6.10.0，示例页面使用本地 Vue 3.
 | web/ | Vue 任务列表、普通 HTML 对照页和本地依赖 |
 | runtime/ | 本机运行时，按平台分目录，Git 只保存占位文件 |
 | scripts/ | 准备运行时、构建和内存测量脚本 |
-| docs/ | [Windows 实验说明](docs/windows.md)和[历史测量数据](docs/memory.csv) |
+| docs/ | [UXP 6.10.0 编译与裁剪备忘](docs/uxp-build-notes.md)、[Windows 实验说明](docs/windows.md)和[历史测量数据](docs/memory.csv) |
 
 ## Windows x86
+
+最低目标为 Windows 8.1（需要 Universal CRT），FLTK 对照构建固定为 1.4.5。已完成[导入表核对与构建验证](docs/windows-81.md)，仍需 Windows 8.1 实机或虚拟机验收。
+
+默认仍使用原生 Win32 窗口。另有 [FLTK 1.4.5 嵌入实验及性能对比](docs/fltk-comparison.md)，两个实验程序放在 `dist/compare`，共用同一份 UXP 和 Vue 页面。
 
 本机已迁移 runtime/win32。新克隆的仓库需要从 K-Meleon 76.5.5 的 Win32 发行目录准备文件，适用 BuildID 为 20261214185720。使用 PowerShell 7 执行以下命令，路径需指向原始发行目录。
 

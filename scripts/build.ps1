@@ -8,11 +8,12 @@ try {
         throw 'XUL changed. Check interfaces.xpt and the C++ ABI before rebuilding.'
     }
     $out = New-Item -ItemType Directory -Force 'dist/win32'
-    & $compiler c++ -std=c++17 -target x86-windows-gnu -nostdlib++ -fno-exceptions -fno-rtti -O2 -g0 -Wall src/windows/main.cpp -o "$out/aj.exe" -luser32 -lshlwapi -lgdi32
+    & $compiler c++ -std=c++17 -target x86-windows.win8_1-gnu -DWINVER=0x0603 -D_WIN32_WINNT=0x0603 -nostdlib++ -fno-exceptions -fno-rtti -O2 -g0 -Wall src/windows/main.cpp -o "$out/aj.exe" -luser32 -lshlwapi -lgdi32
     if ($LASTEXITCODE) { throw "Build failed ($LASTEXITCODE)" }
     Copy-Item web/index.html,web/vendor $out.FullName -Recurse -Force
     New-Item -ItemType Directory -Force "$out/runtime" | Out-Null
-    Get-ChildItem runtime/win32 -File -Exclude .gitkeep | Copy-Item -Destination "$out/runtime" -Force
+    Get-ChildItem -LiteralPath runtime/win32 -File | Where-Object Name -ne '.gitkeep' |
+        Copy-Item -Destination "$out/runtime" -Force
     if ($Test) {
         & "$out/aj.exe" --test
         if ($LASTEXITCODE) { throw "Test failed ($LASTEXITCODE)" }
